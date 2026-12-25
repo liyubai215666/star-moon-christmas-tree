@@ -508,6 +508,55 @@ html[data-build=pocket] #night{height:100%;height:100dvh}
  #photoClose{right:max(14px,env(safe-area-inset-right))}
 }
 @media(prefers-reduced-motion:reduce){#photoViewer[open] figure{animation:none}}
+/* Align theme menu above the right-docked cover/opening controls. */
+#night:is(.waiting,.starting) #commands{right:var(--dock-edge)}
+/* Mobile / touch GPUs: keep theme color-matrix filters on leaf layers instead of
+   the multi-layer #art/#charms containers and remove per-frame SVG drop-shadow
+   passes on animated keepsake pendants to prevent RenderPass cache aliasing. */
+html[data-build=pocket] #art,
+html[data-build=pocket] #charms{filter:none;transition:none}
+html[data-build=pocket] #moon{transition:none}
+html[data-build=pocket] .charm .ball{filter:var(--effect)}
+html[data-build=pocket] .sky{filter:var(--effect);transition:opacity 1.24s}
+html[data-build=pocket] #paint,
+html[data-build=pocket] #skyfx,
+html[data-build=pocket] #valley{filter:var(--effect)}
+html[data-build=pocket] #night[data-tone=mint] #valley{filter:none}
+html[data-build=pocket] #night[data-tone=ice] #art{background:#061000}
+html[data-build=pocket] #night[data-tone=ice] #aurora{background:radial-gradient(ellipse 36% 14% at 73% 23%,#0884953b,transparent),radial-gradient(ellipse 20% 24% at 56% 39%,#23a53036,transparent)}
+html[data-build=pocket] #night.flying[data-tone=ice] #aurora{background:radial-gradient(ellipse 66% 18% at 49% 25%,#f49b5f43,transparent),radial-gradient(ellipse 44% 14% at 38% 16%,#088a0055,transparent)}
+html[data-build=pocket] #night[data-tone=violet] #art{background:#001116}
+html[data-build=pocket] #night[data-tone=violet] #aurora{background:radial-gradient(ellipse 36% 14% at 73% 23%,#a244d83b,transparent),radial-gradient(ellipse 20% 24% at 56% 39%,#1d85f436,transparent)}
+html[data-build=pocket] #night.flying[data-tone=violet] #aurora{background:radial-gradient(ellipse 66% 18% at 49% 25%,#39c34a43,transparent),radial-gradient(ellipse 44% 14% at 38% 16%,#0076da55,transparent)}
+html[data-build=pocket] #night:is([data-tone=ice],[data-tone=violet]) #present{filter:drop-shadow(0 4px 16px #3818397a) var(--effect)}
+html[data-build=pocket] #night[data-detail="0"]:is([data-tone=ice],[data-tone=violet]) #present{filter:var(--effect)}
+html[data-build=pocket] #night .keepsake-art>svg,
+html[data-build=pocket] #night .seen .keepsake-art>svg{filter:none}
+html[data-build=pocket] .keepsake-art:before{
+ background:radial-gradient(circle closest-side,#150d38cc 0,#150d388a 48%,transparent 84%),
+ radial-gradient(circle closest-side,var(--jewel) 0%,transparent 96%)
+}
+@media(pointer:coarse){
+ #art,#charms{filter:none;transition:none}
+ #moon{transition:none}
+ .charm .ball{filter:var(--effect)}
+ .sky{filter:var(--effect);transition:opacity 1.24s}
+ #paint,#skyfx,#valley{filter:var(--effect)}
+ #night[data-tone=mint] #valley{filter:none}
+ #night[data-tone=ice] #art{background:#061000}
+ #night[data-tone=ice] #aurora{background:radial-gradient(ellipse 36% 14% at 73% 23%,#0884953b,transparent),radial-gradient(ellipse 20% 24% at 56% 39%,#23a53036,transparent)}
+ #night.flying[data-tone=ice] #aurora{background:radial-gradient(ellipse 66% 18% at 49% 25%,#f49b5f43,transparent),radial-gradient(ellipse 44% 14% at 38% 16%,#088a0055,transparent)}
+ #night[data-tone=violet] #art{background:#001116}
+ #night[data-tone=violet] #aurora{background:radial-gradient(ellipse 36% 14% at 73% 23%,#a244d83b,transparent),radial-gradient(ellipse 20% 24% at 56% 39%,#1d85f436,transparent)}
+ #night.flying[data-tone=violet] #aurora{background:radial-gradient(ellipse 66% 18% at 49% 25%,#39c34a43,transparent),radial-gradient(ellipse 44% 14% at 38% 16%,#0076da55,transparent)}
+ #night:is([data-tone=ice],[data-tone=violet]) #present{filter:drop-shadow(0 4px 16px #3818397a) var(--effect)}
+ #night[data-detail="0"]:is([data-tone=ice],[data-tone=violet]) #present{filter:var(--effect)}
+ #night .keepsake-art>svg,#night .seen .keepsake-art>svg{filter:none}
+ .keepsake-art:before{
+  background:radial-gradient(circle closest-side,#150d38cc 0,#150d388a 48%,transparent 84%),
+  radial-gradient(circle closest-side,var(--jewel) 0%,transparent 96%)
+ }
+}
 </style>
 </head>
 <body>
@@ -4231,13 +4280,18 @@ window.NoelKeepsakes=function(items,ui){
     $('replay').disabled=flying;
     $('replay').title=flying?'先汇聚星光再重播':'重播点亮 (R)'
   }
+  function syncAudio(){
+    $('audio').setAttribute('aria-pressed',String(on));
+    $('audio').setAttribute('aria-label',on?'关闭音乐':'开启音乐')
+  }
   function syncPause(){
     const p=scene.state.paused;night.classList.toggle('paused',p);
     $('pause').querySelector('span').textContent=p?'继续':'暂停';
     $('pause').querySelector('use').setAttribute('href',p?'#i-play':'#i-pause');
     $('pause').setAttribute('aria-pressed',String(p));
     $('pause').title=p?'继续动画 (空格)':'暂停动画 (空格)';
-    audio.hold(document.hidden||p)
+    const held=document.hidden||p;
+    audio.hold(held).then(ok=>{if(!held&&!ok&&on&&!document.hidden&&!scene.state.paused){on=false;syncAudio()}})
   }
   function finished(){
     night.classList.remove('waiting','starting');$('start').hidden=true;
@@ -4256,8 +4310,7 @@ window.NoelKeepsakes=function(items,ui){
   });
   function play(value){
     on=value;
-    const UI=()=>{$('audio').setAttribute('aria-pressed',String(on));$('audio').setAttribute('aria-label',on?'关闭音乐':'开启音乐')};
-    UI();audio.set(value).then(ok=>{if(!ok&&on&&value){on=false;UI();notify('轻触「音乐」再试一次')}})
+    syncAudio();audio.set(value).then(ok=>{if(!ok&&on&&value){on=false;syncAudio();notify('轻触「音乐」再试一次')}})
   }
   function autostart(){if(!soundChoice){soundChoice=true;play(true)}}
   function openWish(i){
