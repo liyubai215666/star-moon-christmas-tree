@@ -551,7 +551,7 @@ html[data-build=pocket] .keepsake-art:before{
  #night.flying[data-tone=violet] #aurora{background:radial-gradient(ellipse 66% 18% at 49% 25%,#39c34a43,transparent),radial-gradient(ellipse 44% 14% at 38% 16%,#0076da55,transparent)}
  #night:is([data-tone=ice],[data-tone=violet]) #present{filter:drop-shadow(0 4px 16px #3818397a) var(--effect)}
  #night[data-detail="0"]:is([data-tone=ice],[data-tone=violet]) #present{filter:var(--effect)}
- #night .keepsake-art>svg,#night .seen .keepsake-art>svg{filter:none}
+ #night .keepsake-art>:is(svg,.resting-jewel),#night .seen .keepsake-art>svg{filter:none}
  .keepsake-art:before{
   background:radial-gradient(circle closest-side,#150d38cc 0,#150d388a 48%,transparent 84%),
   radial-gradient(circle closest-side,var(--jewel) 0%,transparent 96%)
